@@ -1,8 +1,7 @@
 package logic
 
 import port.InfraErrorCodes
-import dev.whyoleg.cryptography.CryptographyProvider
-import dev.whyoleg.cryptography.algorithms.SHA256
+import neton.security.digest.Sha256
 import kotlin.random.Random
 import kotlin.time.Clock
 import model.FileInfo
@@ -497,16 +496,7 @@ class FileUploadLogic(
          */
         fun adminUrlOf(fileId: String): String = "/admin/infra/media/get/$fileId"
 
-        private val sha256 = CryptographyProvider.Default.get(SHA256).hasher()
-
-        private fun sha256Hex(bytes: ByteArray): String {
-            val digest = sha256.hashBlocking(bytes)
-            return digest.toHexString()
-        }
-
-        @OptIn(ExperimentalStdlibApi::class)
-        private fun ByteArray.toHexString(): String =
-            joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
+        private fun sha256Hex(bytes: ByteArray): String = Sha256.hex(bytes)
 
         private fun extensionFor(mimeType: String, fallbackName: String): String =
             when (mimeType) {
